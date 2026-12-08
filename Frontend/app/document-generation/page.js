@@ -1,0 +1,130 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { FileText, FilePlus, Files, FileWarning, ChevronRight, Search, FileSignature, Gavel, ScrollText } from "lucide-react";
+import { TEMPLATE_LIST, TEMPLATE_COLORS } from "../lib/documentTemplates";
+import { useLanguage } from "@/app/lib/LanguageContext";
+
+const TEMPLATE_ICONS = {
+  fir:          <FileWarning className="w-8 h-8" />,
+  tenancy:      <FileText className="w-8 h-8" />,
+  divorce:      <Files className="w-8 h-8" />,
+  affidavit:    <ScrollText className="w-8 h-8" />,
+  poa:          <FileSignature className="w-8 h-8" />,
+  legal_notice: <Gavel className="w-8 h-8" />,
+};
+
+export default function DocumentGenerationPage() {
+  const router = useRouter();
+  const { t, lang } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredTemplates = useMemo(() => {
+    if (!searchQuery.trim()) return TEMPLATE_LIST;
+    const q = searchQuery.toLowerCase();
+    return TEMPLATE_LIST.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.subtitle.toLowerCase().includes(q) ||
+        t.legalBasis.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const handleTemplateClick = (templateKey) => {
+    router.push(`/document-generation-template?type=${templateKey}`);
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <main className="flex-1 bg-[#f7f3e8]">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 py-12">
+
+          <div className="mb-8">
+            <h1 className="text-3xl font-medium text-gray-900 mb-2">{t("docGeneration.heading")}</h1>
+            <p className="text-gray-600">{t("docGeneration.subtitle")}</p>
+          </div>
+
+          <div className="mb-10 relative max-w-lg">
+            <Search className={`absolute ${lang === 'ur' ? 'end-4' : 'start-4'} top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400`} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("docGeneration.searchPlaceholder")}
+              className={`w-full ${lang === 'ur' ? 'pe-12 ps-4' : 'ps-12 pe-4'} py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1c1914]/20 focus:border-[#1c1914] transition-all`}
+            />
+          </div>
+
+          {filteredTemplates.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-gray-400 text-lg">{t("docGeneration.noTemplates", { query: searchQuery })}</p>
+              <button
+                onClick={() => setSearchQuery("")}
+                className="mt-3 text-[#1c1914] text-sm hover:underline"
+              >
+                {t("docGeneration.clearSearch")}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredTemplates.map((template) => {
+                const colors = TEMPLATE_COLORS[template.color] || TEMPLATE_COLORS.blue;
+                const Icon = TEMPLATE_ICONS[template.key];
+
+                return (
+                  <div
+                    key={template.key}
+                    onClick={() => handleTemplateClick(template.key)}
+                    className={`group bg-white rounded-2xl p-6 border-2 border-transparent ${colors.border} shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex flex-col`}
+                  >
+                    <div className={`w-16 h-16 rounded-xl flex items-center justify-center mb-5 ${colors.bg} ${colors.icon}`}>
+                      {Icon || <FileText className="w-8 h-8" />}
+                    </div>
+
+                    <div className="flex-1">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-2">
+                        {template.title}
+                      </h3>
+                      <p className="text-xs text-gray-500 mb-3 line-clamp-2">
+                        {template.subtitle}
+                      </p>
+                      <span className={`inline-block text-xs px-2 py-0.5 rounded-full font-medium ${colors.badge}`}>
+                        {template.legalBasis}
+                      </span>
+                    </div>
+
+                    <button className="flex items-center gap-1 text-sm font-medium text-gray-900 group-hover:gap-2 transition-all mt-5">
+                      {t("docGeneration.startDraft")}
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+
+              <div
+                onClick={() => handleTemplateClick("custom")}
+                className="group bg-white rounded-2xl p-6 border-2 border-dashed border-gray-200 hover:border-[#1c1914]/40 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex flex-col"
+              >
+                <div className="w-16 h-16 rounded-xl flex items-center justify-center mb-5 bg-[#1c1914]/5 text-[#1c1914]">
+                  <FilePlus className="w-8 h-8" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base font-semibold text-gray-900 mb-1">{t("docGeneration.customTitle")}</h3>
+                  <p className="text-xs text-gray-500 mb-3">{t("docGeneration.customDesc")}</p>
+                  <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
+                    {t("docGeneration.aiAssisted")}
+                  </span>
+                </div>
+                <button className="flex items-center gap-1 text-sm font-medium text-gray-900 group-hover:gap-2 transition-all mt-5">
+                  {t("docGeneration.startDraft")}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

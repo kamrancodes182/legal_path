@@ -1,0 +1,87 @@
+
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing / coverage
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Compiled extensions
+*.so
+*.pyd
+
+node_modules/
+**/node_modules/
+
+# Next.js build output
+Frontend/lawgic_fe/.next/
+Frontend/lawgic_fe/out/
+Frontend/lawgic_fe/build/
+
+# Next.js cache / deploy
+Frontend/lawgic_fe/.turbo/
+Frontend/lawgic_fe/.vercel/
+Frontend/lawgic_fe/.env*.local
+
+*.tsbuildinfo
+
+*.sql
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+*.bak
+*.tmp
+*.log
+logs/
+dist/
+
+# user-uploaded profile photos
+Backend/uploads/
+Backend/private_uploads/
+Backend/exports/
+Backend/models/
+
+# ---- Added for the public repository ----
+# Personal files and the law-book PDFs (copyright: download them yourself, see README)
+Documents/
+# Large generated data / model weights
+RAG/data/
+RAG/models/
+evaluation/results/
+# Build output
+Frontend/.next/
+Frontend/out/
+Frontend/next-env.d.ts
+# Scratch files
+Backend/*.tsv
+*.pdf
